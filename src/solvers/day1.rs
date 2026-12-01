@@ -1,10 +1,27 @@
 use crate::Part;
+use std::cmp::Reverse;
+use std::collections::HashMap;
 
 pub fn solve(part: Part, lines: Vec<String>) -> String {
-    match part {
-        Part::A => String::from("Not implemented yet"),
-        Part::B => String::from("Not implemented yet"),
+    let mut counts: HashMap<i32, usize> = HashMap::new();
+    for line in &lines {
+        let n: i32 = line.trim().parse().expect("invalid number");
+        *counts.entry(n).or_default() += 1;
     }
+
+    let mut entries: Vec<(i32, usize)> = counts.into_iter().collect();
+
+    match part {
+        Part::A => entries.sort_by_key(|&(n, count)| (Reverse(count), n)),
+        Part::B => entries.sort_by_key(|&(n, count)| (count, n)),
+    }
+
+    entries
+        .iter()
+        .take(3)
+        .map(|&(n, _)| n as i64)
+        .product::<i64>()
+        .to_string()
 }
 
 #[cfg(test)]
@@ -67,6 +84,6 @@ mod tests {
             "76".to_string(),
         ];
         let result = solve(Part::B, example_input);
-        assert_eq!(result, "Not implemented yet");
+        assert_eq!(result, "193050");
     }
 }
